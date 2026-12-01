@@ -18,5 +18,6 @@
 
 static const int UDP_BUF_SIZE = 1500;
 static const int UDP_POOL_SIZE = 512;
+static const int UDP_STREAM_TIME = 2000;
 
 #endif /* __HEV_CONFIG_CONST_H__ */

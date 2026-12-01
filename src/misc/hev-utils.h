@@ -19,5 +19,6 @@ void msg_to_sock_addr (struct msghdr *msg, struct sockaddr *addr);
 int resolve_to_sockaddr (const char *addr, const char *port, int type,
                          struct sockaddr_in6 *saddr);
 void set_sock_tcp_fastopen (int fd, int enable);
+unsigned int hev_time_ms (void);
 
 #endif /* __HEV_UTILS_H__ */

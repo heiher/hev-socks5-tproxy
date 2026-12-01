@@ -22,6 +22,7 @@
 #include <hev-socks5-misc.h>
 #include <hev-socks5-client-udp.h>
 
+#include "hev-utils.h"
 #include "hev-logger.h"
 #include "hev-config.h"
 #include "hev-compiler.h"
@@ -57,6 +58,23 @@ task_io_yielder (HevTaskYieldType type, void *data)
     }
 
     return hev_socks5_task_io_yielder (type, data);
+}
+
+static void
+hev_socks5_session_udp_update (HevSocks5SessionUDP *self, int replied)
+{
+    int timeout;
+
+    if (self->established)
+        return;
+
+    self->replied |= replied;
+    if (!self->replied || ((int)(hev_time_ms () - self->stream_ts) < 0))
+        return;
+
+    self->established = 1;
+    timeout = hev_config_get_misc_udp_read_write_timeout ();
+    hev_socks5_set_timeout (HEV_SOCKS5 (self), timeout);
 }
 
 static int
@@ -97,6 +115,8 @@ hev_socks5_session_udp_fwd_f (HevSocks5SessionUDP *self, unsigned int num)
         hev_free (frame);
         self->frames--;
     }
+
+    hev_socks5_session_udp_update (self, 0);
 
     return 1;
 }
@@ -246,6 +266,8 @@ hev_socks5_session_udp_fwd_b (HevSocks5SessionUDP *self, unsigned int num)
         LOG_D ("%p socks5 session udp fwd b recv", self);
         return -1;
     }
+
+    hev_socks5_session_udp_update (self, 1);
 
     while (s < res) {
         struct sockaddr_in6 saddr;
@@ -403,12 +425,21 @@ hev_socks5_session_udp_splice (HevSocks5Session *base)
     HevSocks5SessionUDP *self = HEV_SOCKS5_SESSION_UDP (base);
     HevTask *task = hev_task_self ();
     int res_f = 1, res_b = 1;
+    int timeout;
     int num;
     int fd;
 
     LOG_D ("%p socks5 session udp splice", self);
 
     num = hev_config_get_misc_udp_copy_buffer_nums ();
+
+    timeout = hev_config_get_misc_udp_new_timeout ();
+    if (timeout < hev_config_get_misc_udp_read_write_timeout ())
+        hev_socks5_set_timeout (HEV_SOCKS5 (self), timeout);
+    else
+        self->established = 1;
+    self->stream_ts = hev_time_ms () + UDP_STREAM_TIME;
+
     fd = hev_socks5_udp_get_fd (HEV_SOCKS5_UDP (self));
     if (hev_task_mod_fd (task, fd, POLLIN | POLLOUT) < 0)
         hev_task_add_fd (task, fd, POLLIN | POLLOUT);

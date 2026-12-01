@@ -7,6 +7,7 @@
  ============================================================================
  */
 
+#include <time.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
@@ -19,6 +20,15 @@
 #include "hev-logger.h"
 
 #include "hev-utils.h"
+
+unsigned int
+hev_time_ms (void)
+{
+    struct timespec ts;
+
+    clock_gettime (CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
 
 void
 run_as_daemon (const char *pid_file)

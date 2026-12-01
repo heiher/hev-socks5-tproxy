@@ -35,6 +35,10 @@ struct _HevSocks5SessionUDP
     HevRBTreeNode node;
     struct sockaddr_in6 addr;
     int frames;
+
+    unsigned int stream_ts;
+    unsigned int replied : 1;
+    unsigned int established : 1;
 };
 
 struct _HevSocks5SessionUDPClass
