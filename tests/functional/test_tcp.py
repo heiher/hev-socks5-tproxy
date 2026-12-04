@@ -1,5 +1,10 @@
 """TCP redirection through tproxy."""
 import concurrent.futures as cf
+import hashlib
+import os
+import socket
+import threading
+import time
 
 from hevtest import client
 from hevtest.case import TProxyTestCase
@@ -94,3 +99,40 @@ class TcpTest(TProxyTestCase):
                          struct.pack("ii", 1, 0))
             s.close()
         self.assertTrue(client.tcp_echo(self.t6, self.bed.P_ECHO, 1000))
+
+    def test_resume_after_idle_release(self):
+        # an idle session releases its stack after 1 s, traffic in either
+        # direction must wake it up again
+        self.tproxy()
+        data = os.urandom(1 << 20)
+        s = client.tcp_connect(self.t4, self.bed.P_ECHO)
+        try:
+            for i in range(3):
+                s.sendall(data[:100])
+                self.assertEqual(client.recv_exact(s, 100), data[:100])
+                time.sleep(1.5)
+            # the buffer on the released stack is used in full again
+            t = threading.Thread(target=s.sendall, args=(data,))
+            t.start()
+            got = client.recv_exact(s, len(data))
+            t.join()
+            self.assertEqual(got, data)
+        finally:
+            s.close()
+
+        # the FIN of the client and the reply arrive after the release
+        s = client.tcp_connect(self.t4, self.bed.P_DIGEST)
+        try:
+            s.sendall(data[:1000])
+            time.sleep(1.5)
+            s.shutdown(socket.SHUT_WR)
+            line = b""
+            while not line.endswith(b"\n"):
+                d = s.recv(256)
+                if not d:
+                    break
+                line += d
+            self.assertEqual(line.decode().split(),
+                             ["1000", hashlib.sha256(data[:1000]).hexdigest()])
+        finally:
+            s.close()
