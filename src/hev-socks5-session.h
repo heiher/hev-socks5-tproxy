@@ -30,5 +30,6 @@ void *hev_socks5_session_iface (void);
 
 int hev_socks5_session_bind (HevSocks5 *self, int fd,
                              const struct sockaddr *dest);
+int hev_socks5_session_idle_wait (HevSocks5Session *self, int released);
 
 #endif /* __HEV_SOCKS5_SESSION_H__ */

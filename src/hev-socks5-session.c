@@ -9,9 +9,12 @@
 
 #include <string.h>
 
+#include <hev-task.h>
+
 #include "hev-utils.h"
 #include "hev-logger.h"
 #include "hev-config.h"
+#include "hev-config-const.h"
 #include "hev-socks5-client.h"
 
 #include "hev-socks5-session.h"
@@ -73,6 +76,39 @@ hev_socks5_session_bind (HevSocks5 *self, int fd, const struct sockaddr *dest)
     }
 
     set_sock_tcp_fastopen (fd, srv->fastopen);
+
+    return 0;
+}
+
+int
+hev_socks5_session_idle_wait (HevSocks5Session *self, int released)
+{
+    HevSocks5 *s5 = HEV_SOCKS5 (self);
+    int timeout = s5->timeout;
+    int remain;
+
+    if (!released && (timeout < 0 || timeout > SESSION_IDLE_RELEASE_TIME)) {
+        remain = hev_task_sleep (SESSION_IDLE_RELEASE_TIME);
+        if (remain > 0)
+            return 0;
+
+        hev_task_release_stack (hev_task_self ());
+        return 1;
+    }
+
+    if (timeout < 0) {
+        hev_task_yield (HEV_TASK_WAITIO);
+        return 0;
+    }
+
+    if (released && timeout > SESSION_IDLE_RELEASE_TIME)
+        timeout -= SESSION_IDLE_RELEASE_TIME;
+
+    remain = hev_task_sleep (timeout);
+    if (remain <= 0) {
+        LOG_I ("%p io timeout", self);
+        return -1;
+    }
 
     return 0;
 }
