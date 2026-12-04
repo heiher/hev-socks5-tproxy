@@ -430,8 +430,6 @@ static __attribute__ ((noinline)) int
 udp_splice_active (HevSocks5SessionUDP *self, unsigned int num, int *res_f,
                    int *res_b)
 {
-    int busy = 0;
-
     for (;;) {
         HevTaskYieldType type;
 
@@ -448,14 +446,25 @@ udp_splice_active (HevSocks5SessionUDP *self, unsigned int num, int *res_f,
             break;
 
         if (type == HEV_TASK_WAITIO)
-            return busy;
+            return 0;
 
         if (task_io_yielder (type, self))
             break;
-        busy = 1;
     }
 
     return -1;
+}
+
+static int
+udp_splice_pending (HevSocks5SessionUDP *self, int fd, int res_f, int res_b)
+{
+    if ((res_f >= 0) && (self->frames > 0))
+        return 1;
+
+    if ((res_b >= 0) && hev_socks5_session_readable (fd))
+        return 1;
+
+    return 0;
 }
 
 static void
@@ -467,7 +476,6 @@ hev_socks5_session_udp_splice (HevSocks5Session *base)
     int released = 0;
     int timeout;
     int num;
-    int res;
     int fd;
 
     LOG_D ("%p socks5 session udp splice", self);
@@ -486,11 +494,11 @@ hev_socks5_session_udp_splice (HevSocks5Session *base)
         hev_task_add_fd (task, fd, POLLIN | POLLOUT);
 
     for (;;) {
-        res = udp_splice_active (self, num, &res_f, &res_b);
-        if (res < 0)
-            break;
-        if (res > 0)
+        if (!released || udp_splice_pending (self, fd, res_f, res_b)) {
+            if (udp_splice_active (self, num, &res_f, &res_b) < 0)
+                break;
             released = 0;
+        }
 
         if (udp_check_ctrl (HEV_SOCKS5 (self)) < 0)
             break;

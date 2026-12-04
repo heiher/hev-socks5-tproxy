@@ -7,7 +7,9 @@
  ============================================================================
  */
 
+#include <errno.h>
 #include <string.h>
+#include <sys/socket.h>
 
 #include <hev-task.h>
 
@@ -111,6 +113,16 @@ hev_socks5_session_idle_wait (HevSocks5Session *self, int released)
     }
 
     return 0;
+}
+
+int
+hev_socks5_session_readable (int fd)
+{
+    ssize_t res;
+    char buf;
+
+    res = recv (fd, &buf, sizeof (buf), MSG_PEEK | MSG_DONTWAIT);
+    return (res >= 0) || (errno != EAGAIN);
 }
 
 void *
