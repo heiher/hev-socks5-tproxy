@@ -16,6 +16,7 @@
 
 #define TSOCKS_MAX_CACHED (64)
 
+static const int TASK_STACK_SIZE = 8192;
 static const int UDP_BUF_SIZE = 1500;
 static const int UDP_POOL_SIZE = 512;
 static const int UDP_STREAM_TIME = 2000;

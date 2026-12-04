@@ -14,6 +14,7 @@
 
 #include "hev-logger.h"
 #include "hev-config.h"
+#include "hev-config-const.h"
 
 static unsigned int workers;
 static HevConfigServer srv;
@@ -434,6 +435,7 @@ hev_config_parse_doc (yaml_document_t *doc)
 {
     yaml_node_t *root;
     yaml_node_pair_t *pair;
+    int min_task_stack_size;
 
     root = yaml_document_get_root_node (doc);
     if (!root || YAML_MAPPING_NODE != root->type)
@@ -472,6 +474,10 @@ hev_config_parse_doc (yaml_document_t *doc)
             return -1;
     }
 
+    min_task_stack_size = TASK_STACK_SIZE + UDP_BUF_SIZE * udp_copy_buffer_nums;
+    if (task_stack_size < min_task_stack_size)
+        task_stack_size = min_task_stack_size;
+
     return 0;
 }
 
@@ -479,7 +485,7 @@ static void
 hev_config_reset (void)
 {
     workers = 1;
-    task_stack_size = 20480;
+    task_stack_size = 0;
     udp_recv_buffer_size = 1048576;
     udp_copy_buffer_nums = 10;
     connect_timeout = 10000;
