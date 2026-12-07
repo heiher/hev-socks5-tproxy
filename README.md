@@ -37,6 +37,25 @@ ipset/tproxy    |  tcp/udp  +---------------+   tproxy |
                             +---------------+
 ```
 
+## Benchmarks
+
+See [here](https://github.com/heiher/hev-socks5-tproxy/wiki/Benchmarks) for more details.
+
+### Speed
+
+![](https://github.com/heiher/hev-socks5-tproxy/wiki/res/upload-speed.png)
+![](https://github.com/heiher/hev-socks5-tproxy/wiki/res/download-speed.png)
+
+### CPU usage
+
+![](https://github.com/heiher/hev-socks5-tproxy/wiki/res/upload-cpu.png)
+![](https://github.com/heiher/hev-socks5-tproxy/wiki/res/download-cpu.png)
+
+### Memory usage
+
+![](https://github.com/heiher/hev-socks5-tproxy/wiki/res/upload-mem.png)
+![](https://github.com/heiher/hev-socks5-tproxy/wiki/res/download-mem.png)
+
 ## How to Build
 
 ### Linux
