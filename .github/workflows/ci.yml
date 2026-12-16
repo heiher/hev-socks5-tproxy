@@ -10,6 +10,9 @@ on:
       - published
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   code-format:
     name: Code Format
@@ -145,6 +148,8 @@ jobs:
       - source
       - linux
     if: github.event_name == 'release'
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
