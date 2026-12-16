@@ -10,6 +10,9 @@ on:
       - published
   workflow_dispatch:
 
+env:
+  ARTIFACT_RETENTION_DAYS: 30
+
 permissions:
   contents: read
 
@@ -57,12 +60,14 @@ jobs:
           name: hev-socks5-tproxy-${{ env.BRANCH_NAME }}.tar.xz
           path: hev-socks5-tproxy-${{ env.BRANCH_NAME }}.tar.xz
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   linux:
     name: Linux
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - name: arm64
@@ -138,7 +143,8 @@ jobs:
           name: hev-socks5-tproxy-linux-${{ matrix.name }}
           path: hev-socks5-tproxy-linux-${{ matrix.name }}
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   release:
     name: Release
@@ -149,6 +155,7 @@ jobs:
       - linux
     if: github.event_name == 'release'
     permissions:
+      actions: read
       contents: write
     steps:
       - name: Checkout
@@ -161,12 +168,14 @@ jobs:
           path: release
           pattern: "hev-*"
           merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.run_id }}
       - name: Upload artifacts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for i in release/hev-*; do
-            gh release upload ${{ github.event.release.tag_name }} $i
+            gh release upload ${{ github.event.release.tag_name }} $i --clobber
           done
 
   snapshot:
@@ -180,6 +189,7 @@ jobs:
     concurrency:
       group: snapshot
     permissions:
+      actions: read
       contents: write
     steps:
       - name: Checkout
@@ -204,6 +214,8 @@ jobs:
           path: release
           pattern: "hev-*"
           merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.run_id }}
       - name: Update snapshot tag
         if: steps.check.outputs.publish == 'true'
         run: |
