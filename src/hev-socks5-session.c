@@ -35,6 +35,7 @@ hev_socks5_session_run (HevTProxySession *base)
 
     srv = hev_config_get_socks5_server ();
 
+    hev_socks5_set_addr_family (HEV_SOCKS5 (base), srv->addr_family);
     res = hev_socks5_client_connect (HEV_SOCKS5_CLIENT (base), srv->addr,
                                      srv->port);
     if (res < 0) {

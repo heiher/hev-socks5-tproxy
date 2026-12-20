@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <arpa/inet.h>
+#include <hev-socks5.h>
 
 #include "hev-logger.h"
 #include "hev-config.h"
@@ -89,6 +90,7 @@ hev_config_parse_server (yaml_document_t *doc, yaml_node_t *base,
     const char *mark = NULL;
     const char *pipe = NULL;
     const char *tfso = NULL;
+    const char *atype = NULL;
 
     if (!base || YAML_MAPPING_NODE != base->type || !srv)
         return -1;
@@ -115,6 +117,8 @@ hev_config_parse_server (yaml_document_t *doc, yaml_node_t *base,
             port = value;
         else if (0 == strcmp (key, "address"))
             addr = value;
+        else if (0 == strcmp (key, "domain-address-type"))
+            atype = value;
         else if (0 == strcmp (key, "udp"))
             udpm = value;
         else if (0 == strcmp (key, "udp-address"))
@@ -148,6 +152,13 @@ hev_config_parse_server (yaml_document_t *doc, yaml_node_t *base,
 
     strncpy (srv->addr, addr, 256 - 1);
     srv->port = strtoul (port, NULL, 10);
+
+    if (atype) {
+        if (0 == strcmp (atype, "ipv4"))
+            srv->addr_family = HEV_SOCKS5_ADDR_FAMILY_IPV4;
+        else if (0 == strcmp (atype, "ipv6"))
+            srv->addr_family = HEV_SOCKS5_ADDR_FAMILY_IPV6;
+    }
 
     if (pipe && (strcasecmp (pipe, "true") == 0))
         srv->pipeline = 1;
@@ -496,6 +507,7 @@ hev_config_reset (void)
     log_level = HEV_LOGGER_WARN;
 
     memset (&srv, 0, sizeof (srv));
+    srv.addr_family = HEV_SOCKS5_ADDR_FAMILY_UNSPEC;
     memset (tcp_address, 0, sizeof (tcp_address));
     memset (tcp_port, 0, sizeof (tcp_port));
     memset (udp_address, 0, sizeof (udp_address));
