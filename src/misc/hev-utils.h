@@ -2,7 +2,7 @@
  ============================================================================
  Name        : hev-utils.h
  Author      : hev <git@hev.cc>
- Copyright   : Copyright (c) 2024 hev
+ Copyright   : Copyright (c) 2024 - 2026 hev
  Description : Utils
  ============================================================================
  */

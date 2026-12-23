@@ -2,7 +2,7 @@
  ============================================================================
  Name        : hev-tproxy-session-dns.c
  Author      : hev <git@hev.cc>
- Copyright   : Copyright (c) 2021 - 2024 hev
+ Copyright   : Copyright (c) 2021 - 2026 hev
  Description : TProxy Session DNS
  ============================================================================
  */
