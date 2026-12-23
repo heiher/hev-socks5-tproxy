@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-tsocks-cache.h
- Author      : Heiher <r@hev.cc>
+ Author      : hev <git@hev.cc>
  Copyright   : Copyright (c) 2017 - 2026 hev
  Description : Transparent Socket Cache
  ============================================================================

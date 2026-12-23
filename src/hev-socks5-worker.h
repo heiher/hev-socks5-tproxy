@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-socks5-worker.h
- Author      : Heiher <r@hev.cc>
+ Author      : hev <git@hev.cc>
  Copyright   : Copyright (c) 2025 hev
  Description : Socks5 Worker
  ============================================================================

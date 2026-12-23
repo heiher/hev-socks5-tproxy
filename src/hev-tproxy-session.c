@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-tproxy-session.c
- Author      : Heiher <r@hev.cc>
+ Author      : hev <git@hev.cc>
  Copyright   : Copyright (c) 2021 hev
  Description : TProxy Session
  ============================================================================
