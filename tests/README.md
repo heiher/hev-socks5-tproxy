@@ -42,7 +42,7 @@ sudo apt-get install -y iproute2 nftables python3 build-essential
 | area | tests |
 |---|---|
 | TCP | IPv4/IPv6 echo, upload digest, download, concurrency, half-close, refused target, upstream down, abrupt close / RST |
-| UDP | IPv4/IPv6, UDP-in-UDP and UDP-in-TCP, reply source, fullcone, max/oversize datagram, idle timeout, `udp-address` |
+| UDP | IPv4/IPv6, UDP-in-UDP and UDP-in-TCP, reply source, fullcone, max/oversize datagram, bursts where UDP GSO is refused, idle timeout, `udp-address` |
 | DNS | forwarding to the upstream, IPv4/IPv6 resolver and upstream, upstream port, multiple instances, reply source, many clients, garbage |
 | SOCKS5 auth | valid / wrong / missing credentials, pipeline mode |
 | config / process | every config key, listeners on/off, workers, timeouts, logging, `limit-nofile`, daemon + pid file, signals, bad config |
@@ -78,7 +78,7 @@ succeed only if it really went through tproxy and the SOCKS5 server.
 Create `hevtest/platform/<name>.py` with a `Bed` class deriving from
 `base.Bed` (set up the environments, `spawn_client/spawn_gateway/spawn_server`,
 `redirect`, `start_tproxy`, `mark_packets`, `proc_stats`, `nofile_limit`,
-`listening`) and register it in `hevtest/platform/__init__.py`. Tests and
+`listening`, `refuse_udp_gso`) and register it in `hevtest/platform/__init__.py`. Tests and
 benchmarks use only the `Bed` API. Add an entry to the `Tests` matrix in
 `.github/workflows/ci.yml`.
 

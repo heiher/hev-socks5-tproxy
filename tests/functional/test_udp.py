@@ -91,6 +91,29 @@ class UdpTest(TProxyTestCase):
                     self.assertTrue(all(f.result()[0] for f in futs))
                 tp.stop()
 
+    def test_burst_without_udp_gso(self):
+        self.addCleanup(self.bed.refuse_udp_gso, False)
+        self.require(self.bed.refuse_udp_gso(True), "no IPsec support")
+        self.tproxy()
+        for host in (self.t4, self.t6):
+            s = socket.socket(client._family(host), socket.SOCK_DGRAM)
+            s.settimeout(3)
+            try:
+                for i in range(3):
+                    sent = {os.urandom(1200) for _ in range(10)}
+                    for p in sent:
+                        s.sendto(p, (host, self.bed.P_ECHO))
+                    got = set()
+                    try:
+                        while len(got) < len(sent):
+                            got.add(s.recvfrom(2048)[0])
+                    except socket.timeout:
+                        pass
+                    with self.subTest(host=host, burst=i):
+                        self.assertEqual(len(got & sent), len(sent))
+            finally:
+                s.close()
+
     def test_session_survives_idle_timeout(self):
         # a short UDP timeout closes idle sessions; new traffic must work
         self.tproxy(misc={"udp-read-write-timeout": 1000})

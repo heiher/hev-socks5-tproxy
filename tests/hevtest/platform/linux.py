@@ -236,6 +236,30 @@ table inet hevt {
     def fd_count(self, pid):
         return len(os.listdir("/proc/%d/fd" % pid))
 
+    def refuse_udp_gso(self, on):
+        gw, srv = "10.201.0.1", self.socks_addr
+        for ns, local, peer in ((self.ns_g, gw, srv), (self.ns_s, srv, gw)):
+            x = ["ip", "-n", ns, "xfrm"]
+            sh(*x, "policy", "flush", check=False)
+            sh(*x, "state", "flush", check=False)
+            if not on:
+                continue
+            for src, dst, spi in ((gw, srv, "0x1001"), (srv, gw, "0x1002")):
+                r = sh(*x, "state", "add", "src", src, "dst", dst, "proto",
+                       "esp", "spi", spi, "mode", "transport", "aead",
+                       "rfc4106(gcm(aes))", "0x" + "11" * 20, "128",
+                       check=False)
+                if r.returncode != 0:
+                    self.refuse_udp_gso(False)
+                    return False
+            r = sh(*x, "policy", "add", "src", local, "dst", peer, "proto",
+                   "udp", "dir", "out", "tmpl", "src", local, "dst", peer,
+                   "proto", "esp", "mode", "transport", check=False)
+            if r.returncode != 0:
+                self.refuse_udp_gso(False)
+                return False
+        return True
+
     def sysctl(self, side, key, value=None):
         # Per network namespace; a container may mount /proc/sys read-only,
         # so remount it inside the mount namespace of "ip netns exec".

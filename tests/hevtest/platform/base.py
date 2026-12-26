@@ -222,6 +222,12 @@ class Bed:
         be changed."""
         raise NotImplementedError
 
+    def refuse_udp_gso(self, on):
+        """Make the link between gateway and server refuse UDP GSO sends
+        (EIO) while plain datagrams still pass.  Returns False where it
+        can't be done."""
+        raise NotImplementedError
+
     def listening(self, pid, proto, port):
         """True if the process listens on ``port`` (proto tcp|udp)."""
         raise NotImplementedError
