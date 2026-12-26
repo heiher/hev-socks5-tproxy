@@ -207,6 +207,8 @@ hev_socks5_session_udp_sendmmsg_gso (int fd, struct mmsghdr *dmv,
             if ((int)size <= udp_gso_max_size)
                 udp_gso_max_size = size - 1;
         }
+        if ((errno == EIO) && (segs[0] > 1))
+            udp_gso_max_size = 0;
         return res;
     }
 
